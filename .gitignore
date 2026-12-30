@@ -1,0 +1,11 @@
+# Operating System Files
+.DS_Store
+Thumbs.db
+
+# Python & Node artifacts
+__pycache__/
+*.py[cod]
+node_modules/
+
+# Local publishing artifacts
+*.log
