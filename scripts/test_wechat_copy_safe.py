@@ -180,6 +180,12 @@ def main() -> int:
     check(rc == 1, "probe should fail for 40164", failures)
     check("203.0.113.9" in out and "白名单" in out, "40164 message missing ip/hint: " + out, failures)
 
+    # 4) error text must never carry the secret or access_token back to the console
+    sample = "url: /cgi-bin/token?appid=wx1&secret=abc123&x=1 ; upload?access_token=tok999"
+    red = w.redact(sample)
+    check("abc123" not in red and "tok999" not in red, "redact left a credential in error text: " + red, failures)
+    check("secret=***" in red and "access_token=***" in red, "redact did not mask query params: " + red, failures)
+
     server.shutdown()
     if failures:
         print("FAIL")

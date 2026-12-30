@@ -400,11 +400,21 @@ def friendly_error(errcode, errmsg):
     return f"WeChat API 错误 {errcode}: {errmsg}"
 
 
+_CREDENTIAL_PARAM_RE = re.compile(r"\b(secret|access_token)=[^&\s'\")\]]+")
+
+
+def redact(text) -> str:
+    return _CREDENTIAL_PARAM_RE.sub(r"\1=***", str(text))
+
+
 def wechat_get(path, params, timeout=30):
     import requests
-    r = requests.get(api_base() + path, params=params, timeout=timeout)
-    r.raise_for_status()
-    return r.json()
+    try:
+        r = requests.get(api_base() + path, params=params, timeout=timeout)
+        r.raise_for_status()
+        return r.json()
+    except Exception as exc:
+        raise WeChatError(f"WeChat 请求失败：{redact(exc)}") from None
 
 
 def get_access_token(appid, secret, force=False):
@@ -438,14 +448,17 @@ def guess_mime(data: bytes):
 def upload_image_bytes(token, data: bytes):
     import requests
     mime, ext = guess_mime(data)
-    r = requests.post(
-        api_base() + "/cgi-bin/media/uploadimg",
-        params={"access_token": token},
-        files={"media": (f"img.{ext}", data, mime)},
-        timeout=60,
-    )
-    r.raise_for_status()
-    j = r.json()
+    try:
+        r = requests.post(
+            api_base() + "/cgi-bin/media/uploadimg",
+            params={"access_token": token},
+            files={"media": (f"img.{ext}", data, mime)},
+            timeout=60,
+        )
+        r.raise_for_status()
+        j = r.json()
+    except Exception as exc:
+        raise WeChatError(f"uploadimg 请求失败：{redact(exc)}") from None
     if j.get("errcode"):
         raise WeChatError(friendly_error(j.get("errcode"), j.get("errmsg")))
     url = j.get("url")
@@ -780,7 +793,7 @@ def main(argv=None):
         except WeChatError as exc:
             upload_note = f"上传失败，回退占位图模式：{exc}"
         except Exception as exc:  # network etc.
-            upload_note = f"上传异常，回退占位图模式：{exc}"
+            upload_note = f"上传异常，回退占位图模式：{redact(exc)}"
 
     validate(root, copy_mode=False, label="preview")
     if hosted:
