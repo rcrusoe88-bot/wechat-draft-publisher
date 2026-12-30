@@ -8,7 +8,7 @@
 - IP 白名单：非白名单调用返回 `40164`，`errmsg` 里带出口 IP（脚本会打印并提示）。
 - 本地文件：`%USERPROFILE%\.config\wechat-mp\config.json`（appid/appsecret）；`token_<appid>.json`；`image_cache_<appid>.json`（sha1→url，保留最近 300 条）。
 
-## 实测记录（2026-12-30，信使引擎公众号 wx5692d36f314205fd，个人未认证号）
+## 实测记录（2026-12-30，信使引擎公众号 wx5692…05fd，个人未认证号）
 
 - `media/uploadimg` 在该未认证个人号上可用；9 张图上传成功并写回 mmbiz 链接。
 - 固定首图：`assets/header.jpg`（1080×462 远泰生物横幅）由第 1 步默认插在正文第一个 `<section>`，比正文的 header 眉题还靠前；base64 内嵌后与正文图片同一套 uploadimg 上传 + sha1 缓存；`--no-header` 可跳过。
